@@ -108,13 +108,19 @@ class OpenAIModel:
         self.temperature = temperature
 
         from langchain_openai import ChatOpenAI
+        import os
         
         # Use environment variable OPENAI_API_KEY for authentication
-        self.llm = ChatOpenAI(
-            # base_url="https://openrouter.ai/api/v1",
+        # Set OPENAI_API_BASE to point to a custom OpenAI-compatible endpoint
+        kwargs = dict(
             model=model_name,
             temperature=temperature,
         )
+        base_url = os.environ.get("OPENAI_API_BASE")
+        if base_url:
+            kwargs["base_url"] = base_url
+        
+        self.llm = ChatOpenAI(**kwargs)
     
     def invoke(self, messages: List[BaseMessage]) -> BaseMessage:
         """
